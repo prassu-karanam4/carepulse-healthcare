@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CarePulse — Healthcare Management (Single HTML)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:rgba(255,255,255,.07); --text:#e8ecf3; --muted:#9aa6bf;
+      --brand:#34d399; --brand2:#60a5fa; --danger:#f87171; --chip:rgba(255,255,255,.1);
+      --glass: blur(10px) saturate(120%);
+      --shadow:0 12px 40px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 8% -10%, #1e3a8a 0%, transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, #064e3b 0%, transparent 55%),
+        linear-gradient(180deg, #0b1020, #0b1020 60%);
+      background-attachment:fixed
+    }
+    header{position:sticky; top:0; z-index:40; backdrop-filter:var(--glass); background:rgba(11,16,32,.65); border-bottom:1px solid rgba(255,255,255,.06)}
+    .container{max-width:1200px; margin:0 auto; padding:24px}
+    .head{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 24px}
+    .logo{display:flex; gap:12px; align-items:center}
+    .badge{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg, var(--brand), var(--brand2)); color:#07111a; font-weight:900; box-shadow:var(--shadow)}
+    .title{font-weight:900; letter-spacing:.3px}
+    .sub{color:var(--muted); font-size:13px}
+    .topbar{display:grid; grid-template-columns: 1.3fr 1fr 1fr auto auto; gap:12px; padding:0 24px 16px}
+    .input, select{width:100%; padding:12px 14px; border-radius:14px; color:var(--text); background:var(--panel); border:1px solid rgba(255,255,255,.08); outline:none}
+    .input::placeholder{color:#9fb2c9}
+    .btn{border:none; cursor:pointer; padding:12px 16px; border-radius:12px; font-weight:800; letter-spacing:.2px; box-shadow:var(--shadow)}
+    .btn.primary{background:linear-gradient(135deg, var(--brand), var(--brand2)); color:#07111a}
+    .btn.ghost{background:var(--panel); color:var(--text); border:1px solid rgba(255,255,255,.08)}
+    .btn.danger{background:linear-gradient(135deg, #fb7185, #f97316)}.grid{display:grid; grid-template-columns: repeat(12,1fr); gap:16px}
+.col-9{grid-column: span 9}
+.col-3{grid-column: span 3}
+.col-12{grid-column: span 12}
+
+.card{background:var(--panel); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:18px; backdrop-filter:var(--glass); box-shadow:var(--shadow)}
+.kpis{display:grid; grid-template-columns: repeat(4,1fr); gap:14px}
+.kpi{padding:16px; border-radius:18px; background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.08)}
+.kpi .num{font-size:28px; font-weight:900; margin-top:4px}
+
+.tabs{display:flex; gap:10px; flex-wrap:wrap}
+.tab{padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.08); background:var(--chip); color:#cfe0ff; cursor:pointer; font-size:14px}
+.tab.active{background:linear-gradient(135deg, rgba(52,211,153,.2), rgba(96,165,250,.2)); color:var(--text)}
+
+table{width:100%; border-collapse:separate; border-spacing:0 10px}
+th{color:#afc2dd; text-align:left; font-size:12px; letter-spacing:.4px}
+td, th{padding:12px}
+tbody tr{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08)}
+tbody tr td:first-child{border-top-left-radius:12px; border-bottom-left-radius:12px}
+tbody tr td:last-child{border-top-right-radius:12px; border-bottom-right-radius:12px}
+
+.badge-chip{padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.08); background:var(--chip); font-size:12px}
+
+.footer{color:var(--muted); text-align:center; font-size:12px; margin:20px 0 40px}
+
+/* modal */
+.modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.45); backdrop-filter: blur(6px)}
+.panel{width:min(680px, 94vw); background:#0e1328; border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:18px}
+.row{display:grid; gap:10px; grid-template-columns: 1fr 1fr}
+.row-3{display:grid; gap:10px; grid-template-columns: repeat(3,1fr)}
+.panel input, .panel select, .panel textarea{width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:var(--text)}
+.close{float:right}
+
+.toast{position:fixed; right:18px; bottom:18px; padding:12px 14px; border-radius:12px; background:rgba(34,197,94,.15); color:#86efac; border:1px solid rgba(34,197,94,.4); display:none}
+
+@media(max-width:1000px){
+  .grid{grid-template-columns:1fr}
+  .col-9,.col-3,.col-12{grid-column:auto}
+  .topbar{grid-template-columns:1fr 1fr; row-gap:10px}
+  .kpis{grid-template-columns: repeat(2,1fr)}
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head container">
+      <div class="logo">
+        <div class="badge">🩺</div>
+        <div>
+          <div class="title">CarePulse</div>
+          <div class="sub">Healthcare Management WebApp • India</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center">
+        <button class="btn ghost" id="toggleTheme">Toggle Theme</button>
+        <a class="btn primary" href="#" id="exportJson">Export Data</a>
+      </div>
+    </div>
+    <div class="topbar">
+      <input id="globalSearch" class="input" placeholder="Search patients, doctors, appointments, invoices…"/>
+      <select id="sectionSelect">
+        <option value="dashboard">Dashboard</option>
+        <option value="patients">Patients</option>
+        <option value="appointments">Appointments</option>
+        <option value="doctors">Doctors</option>
+        <option value="billing">Billing</option>
+        <option value="pharmacy">Pharmacy</option>
+      </select>
+      <select id="filterSelect">
+        <option value="">Filter</option>
+      </select>
+      <button class="btn ghost" id="resetFilters">Reset</button>
+      <button class="btn primary" id="addNew">Add New</button>
+    </div>
+  </header>  <main class="container">
+    <div class="tabs" id="tabs"></div><section id="content"></section>
+
+<div class="footer">© 2025 CarePulse — Demo only (frontend). Connect to your Java/Spring backend later.</div>
+
+  </main>  <!-- Modal -->  <div class="modal" id="modal">
+    <div class="panel">
+      <button class="btn ghost close" id="closeModal">Close</button>
+      <h3 id="modalTitle" style="margin:0 0 10px; font-weight:900">Add</h3>
+      <div id="modalBody"></div>
+      <button class="btn primary" id="modalSubmit" style="margin-top:12px">Save</button>
+    </div>
+  </div>  <div class="toast" id="toast">Saved ✅</div><script>
+  // ----- Demo Data & State -----
+  const uid = () => Math.random().toString(36).slice(2,9);
+  const INR = (n) => `₹${(+n).toLocaleString('en-IN')}`;
+
+  const db = JSON.parse(localStorage.getItem('carepulseDB')||'{}');
+  const state = {
+    section: 'dashboard',
+    search: '',
+    filter: '',
+    tabs: {
+      patients: ['All','IPD','OPD','Critical'],
+      appointments: ['All','Today','Upcoming','Completed'],
+      doctors: ['All','Cardiology','Ortho','Neuro','Dental'],
+      billing: ['All','Unpaid','Paid','High Value'],
+      pharmacy: ['All','Low Stock','Out of Stock']
+    },
+    activeTab: {
+      patients: 'All', appointments: 'All', doctors:'All', billing: 'All', pharmacy:'All'
+    }
+  };
+
+  const data = {
+    patients: db.patients || [
+      {id:uid(), name:'Aarav Sharma', age:32, sex:'M', type:'OPD', phone:'98xxxxxx01', condition:'Fever', admit:null},
+      {id:uid(), name:'Diya Patel', age:44, sex:'F', type:'IPD', phone:'98xxxxxx02', condition:'Cholelithiasis', admit:'2025-08-14'},
+      {id:uid(), name:'Rahul Verma', age:67, sex:'M', type:'Critical', phone:'98xxxxxx03', condition:'MI', admit:'2025-08-15'}
+    ],
+    doctors: db.doctors || [
+      {id:uid(), name:'Dr. Meera Iyer', dept:'Cardiology', phone:'97xxxxxx11', slots:['10:00','12:00','16:00']},
+      {id:uid(), name:'Dr. Rohan Singh', dept:'Orthopedics', phone:'97xxxxxx12', slots:['11:00','14:00']},
+      {id:uid(), name:'Dr. Ananya Bose', dept:'Neurology', phone:'97xxxxxx13', slots:['09:30','15:30']},
+    ],
+    appointments: db.appointments || [
+      {id:uid(), patient:'Aarav Sharma', doctor:'Dr. Meera Iyer', date:today(0), time:'10:00', status:'Scheduled'},
+      {id:uid(), patient:'Diya Patel', doctor:'Dr. Rohan Singh', date:today(1), time:'11:00', status:'Scheduled'},
+      {id:uid(), patient:'Rahul Verma', doctor:'Dr. Ananya Bose', date:today(-1), time:'09:30', status:'Completed'},
+    ],
+    invoices: db.invoices || [
+      {id:uid(), patient:'Diya Patel', amount:38000, status:'Unpaid', date:today(-2)},
+      {id:uid(), patient:'Rahul Verma', amount:125000, status:'Paid', date:today(-1)},
+    ],
+    meds: db.meds || [
+      {id:uid(), name:'Paracetamol 500mg', stock:280, min:100, mrp:12},
+      {id:uid(), name:'Amoxicillin 250mg', stock:40, min:60, mrp:24},
+      {id:uid(), name:'Atorvastatin 10mg', stock:0, min:50, mrp:28},
+    ]
+  };
+
+  function persist(){ localStorage.setItem('carepulseDB', JSON.stringify(data)); }
+  function today(shift){ const d=new Date(); d.setDate(d.getDate()+ (shift||0)); return d.toISOString().slice(0,10)}
+
+  // ----- Rendering -----
+  const els = {
+    content: document.getElementById('content'),
+    tabs: document.getElementById('tabs'),
+    globalSearch: document.getElementById('globalSearch'),
+    filterSelect: document.getElementById('filterSelect'),
+    sectionSelect: document.getElementById('sectionSelect'),
+    addNew: document.getElementById('addNew'),
+    resetFilters: document.getElementById('resetFilters'),
+    toggleTheme: document.getElementById('toggleTheme'),
+    exportJson: document.getElementById('exportJson')
+  };
+
+  const sectionFilters = {
+    patients: ['', 'OPD','IPD','Critical'],
+    appointments: ['', 'Today','Upcoming','Completed'],
+    doctors: ['', 'Cardiology','Orthopedics','Neurology','Dental','General'],
+    billing: ['', 'Paid','Unpaid','>50000'],
+    pharmacy: ['', 'Low Stock','Out of Stock']
+  };
+
+  function setFilterOptions(){
+    const opts = sectionFilters[state.section] || [''];
+    els.filterSelect.innerHTML = opts.map(o=>`<option value="${o}">${o||'Filter'}</option>`).join('');
+  }
+
+  function renderTabs(){
+    const t = state.tabs[state.section];
+    if(!t){ els.tabs.innerHTML=''; return; }
+    const active = state.activeTab[state.section];
+    els.tabs.innerHTML = t.map(x=>`<div class="tab ${x===active?'active':''}" data-t="${x}">${x}</div>`).join('');
+    els.tabs.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{ state.activeTab[state.section]=tab.dataset.t; render(); }));
+  }
+
+  function render(){
+    renderTabs(); setFilterOptions();
+    const q = state.search.toLowerCase();
+    if(state.section==='dashboard') return renderDashboard();
+    if(state.section==='patients') return renderPatients(q);
+    if(state.section==='appointments') return renderAppointments(q);
+    if(state.section==='doctors') return renderDoctors(q);
+    if(state.section==='billing') return renderBilling(q);
+    if(state.section==='pharmacy') return renderPharmacy(q);
+  }
+
+  // ----- Dashboard -----
+  function countAppointments(range){
+    const now = new Date();
+    return data.appointments.filter(a=>{
+      const d=new Date(a.date);
+      if(range==='today') return d.toDateString()===now.toDateString();
+      if(range==='upcoming') return d>now && a.status!=='Completed';
+      return true;
+    }).length;
+  }
+  function renderDashboard(){
+    const totalPatients = data.patients.length;
+    const admitted = data.patients.filter(p=>p.admit).length;
+    const apptToday = countAppointments('today');
+    const revenue = data.invoices.reduce((s,i)=> s + (i.status==='Paid'? i.amount:0), 0);
+
+    els.content.innerHTML = `
+      <div class="grid">
+        <div class="col-12">
+          <div class="kpis">
+            ${kpi('Patients', totalPatients)}
+            ${kpi('Admitted', admitted)}
+            ${kpi('Appointments Today', apptToday)}
+            ${kpi('Revenue (Paid)', INR(revenue))}
+          </div>
+        </div>
+        <div class="col-9">
+          <div class="card">
+            <h3 style="margin-top:0">Upcoming Appointments</h3>
+            ${table(['Patient','Doctor','Date','Time','Status',''], data.appointments.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8).map(a=>[
+              a.patient, a.doctor, a.date, a.time, badge(a.status), actionBtns('appointments', a.id)
+            ]))}
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="card">
+            <h3 style="margin-top:0">Low Stock</h3>
+            ${data.meds.filter(m=> m.stock<=m.min).slice(0,6).map(m=>`<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed rgba(255,255,255,.08)"><span>${m.name}</span><span class="badge-chip">${m.stock}</span></div>`).join('') || '<div class="sub">All okay ✅</div>'}
+          </div>
+        </div>
+      </div>
+    `;
+    wireActions();
+  }
+
+  function kpi(label, value){ return `<div class="kpi"><div class="sub">${label}</div><div class="num">${value}</div></div>` }
+  function badge(text){
+    const style = text==='Paid' || text==='Completed' ? 'rgba(34,197,94,.2)' : (text.includes('Low')||text==='Unpaid' ? 'rgba(250,204,21,.2)' : 'rgba(96,165,250,.2)');
+    return `<span class="badge-chip" style="background:${style}">${text}</span>`
+  }
+
+  // ----- Patients -----
+  function renderPatients(q){
+    let rows = data.patients.filter(p=> Object.values(p).join(' ').toLowerCase().includes(q));
+    if(state.filter) rows = rows.filter(p=> state.filter==='IPD'||state.filter==='OPD'||state.filter==='Critical' ? p.type===state.filter : true);
+    const active=state.activeTab.patients; if(active!=='All') rows = rows.filter(p=>p.type===active);
+
+    els.content.innerHTML = `
+      <div class="card">
+        <h3 style="margin:0 0 10px">Patients</h3>
+        ${table(['Name','Age','Sex','Type','Condition','Phone','Admit',''], rows.map(p=>[
+          p.name, p.age, p.sex, p.type, p.condition, p.phone, p.admit||'-', actionBtns('patients', p.id)
+        ]))}
+      </div>`;
+    wireActions();
+  }
+
+  // ----- Appointments -----
+  function renderAppointments(q){
+    let rows = data.appointments.filter(a=> Object.values(a).join(' ').toLowerCase().includes(q));
+    if(state.filter==='Today') rows = rows.filter(a=> a.date===today(0));
+    if(state.filter==='Upcoming') rows = rows.filter(a=> new Date(a.date) > new Date());
+    if(state.filter==='Completed') rows = rows.filter(a=> a.status==='Completed');
+    const active=state.activeTab.appointments; if(active==='Today') rows = rows.filter(a=> a.date===today(0)); if(active==='Upcoming') rows = rows.filter(a=> new Date(a.date)>new Date()); if(active==='Completed') rows = rows.filter(a=> a.status==='Completed');
+
+    els.content.innerHTML = `
+      <div class="card">
+        <h3 style="margin:0 0 10px">Appointments</h3>
+        ${table(['Patient','Doctor','Date','Time','Status',''], rows.map(a=>[
+          a.patient, a.doctor, a.date, a.time, badge(a.status), actionBtns('appointments', a.id)
+        ]))}
+      </div>`;
+    wireActions();
+  }
+
+  // ----- Doctors -----
+  function renderDoctors(q){
+    let rows = data.doctors.filter(d=> Object.values(d).join(' ').toLowerCase().includes(q));
+    if(state.filter) rows = rows.filter(d=> d.dept===state.filter || state.filter==='General' && d.dept==='General');
+    const active=state.activeTab.doctors; if(active!=='All') rows = rows.filter(d=> d.dept===active);
+
+    els.content.innerHTML = `
+      <div class="card">
+        <h3 style="margin:0 0 10px">Doctors</h3>
+        ${table(['Name','Department','Phone','Slots',''], rows.map(d=>[
+          d.name, d.dept, d.phone, (d.slots||[]).join(', '), actionBtns('doctors', d.id)
+        ]))}
+      </div>`;
+    wireActions();
+  }
+
+  // ----- Billing -----
+  function renderBilling(q){
+    let rows = data.invoices.filter(i=> Object.values(i).join(' ').toLowerCase().includes(q));
+    if(state.filter==='Paid' || state.filter==='Unpaid') rows = rows.filter(i=> i.status===state.filter);
+    if(state.filter==='>50000') rows = rows.filter(i=> i.amount>50000);
+    const active=state.activeTab.billing; if(active==='Paid'||active==='Unpaid') rows = rows.filter(i=> i.status===active); if(active==='High Value') rows = rows.filter(i=> i.amount>50000);
+
+    els.content.innerHTML = `
+      <div class="card">
+        <h3 style="margin:0 0 10px">Billing</h3>
+        ${table(['Invoice #','Patient','Amount','Status','Date',''], rows.map(i=>[
+          i.id.slice(0,6).toUpperCase(), i.patient, INR(i.amount), badge(i.status), i.date, actionBtns('billing', i.id)
+        ]))}
+      </div>`;
+    wireActions();
+  }
+
+  // ----- Pharmacy -----
+  function renderPharmacy(q){
+    let rows = data.meds.filter(m=> Object.values(m).join(' ').toLowerCase().includes(q));
+    if(state.filter==='Low Stock') rows = rows.filter(m=> m.stock>0 && m.stock<=m.min);
+    if(state.filter==='Out of Stock') rows = rows.filter(m=> m.stock===0);
+    const active=state.activeTab.pharmacy; if(active==='Low Stock') rows = rows.filter(m=> m.stock>0 && m.stock<=m.min); if(active==='Out of Stock') rows = rows.filter(m=> m.stock===0);
+
+    els.content.innerHTML = `
+      <div class="card">
+        <h3 style="margin:0 0 10px">Pharmacy Inventory</h3>
+        ${table(['Medicine','Stock','Min','MRP',''], rows.map(m=>[
+          m.name, qtyBadge(m.stock), m.min, INR(m.mrp), actionBtns('pharmacy', m.id)
+        ]))}
+      </div>`;
+    wireActions();
+  }
+
+  function qtyBadge(q){
+    let bg = q===0 ? 'rgba(248,113,113,.25)' : (q<50 ? 'rgba(250,204,21,.25)' : 'rgba(52,211,153,.25)');
+    return `<span class="badge-chip" style="background:${bg}">${q}</span>`
+  }
+
+  // ----- Table + Actions -----
+  function table(headers, rows){
+    const thead = `<thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')|| `<tr><td colspan="${headers.length}" style="text-align:center; padding:24px">No records</td></tr>`}</tbody>`;
+    return `<table>${thead}${tbody}</table>`;
+  }
+
+  function actionBtns(section, id){
+    return `<div style="display:flex; gap:6px">
+      <button class="btn ghost" data-edit data-s="${section}" data-id="${id}">Edit</button>
+      <button class="btn danger" data-del data-s="${section}" data-id="${id}">Delete</button>
+    </div>`
+  }
+
+  function wireActions(){
+    document.querySelectorAll('[data-edit]').forEach(b=> b.addEventListener('click', ()=> openModal(b.dataset.s, b.dataset.id)));
+    document.querySelectorAll('[data-del]').forEach(b=> b.addEventListener('click', ()=> delItem(b.dataset.s, b.dataset.id)));
+  }
+
+  function delItem(section,id){
+    if(!confirm('Delete this record?')) return;
+    if(section==='patients') data.patients = data.patients.filter(x=>x.id!==id);
+    if(section==='appointments') data.appointments = data.appointments.filter(x=>x.id!==id);
+    if(section==='doctors') data.doctors = data.doctors.filter(x=>x.id!==id);
+    if(section==='billing') data.invoices = data.invoices.filter(x=>x.id!==id);
+    if(section==='pharmacy') data.meds = data.meds.filter(x=>x.id!==id);
+    persist(); toast('Deleted'); render();
+  }
+
+  // ----- Modal Forms -----
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalSubmit = document.getElementById('modalSubmit');
+
+  function openModal(section, id){
+    const isNew = !id;
+    modalTitle.textContent = (isNew? 'Add ' : 'Edit ') + section.slice(0,1).toUpperCase()+section.slice(1);
+
+    let obj = {};
+    if(id){
+      if(section==='patients') obj = data.patients.find(x=>x.id===id);
+      if(section==='appointments') obj = data.appointments.find(x=>x.id===id);
+      if(section==='doctors') obj = data.doctors.find(x=>x.id===id);
+      if(section==='billing') obj = data.invoices.find(x=>x.id===id);
+      if(section==='pharmacy') obj = data.meds.find(x=>x.id===id);
+    }
+
+    modalBody.innerHTML = formFor(section, obj);
+    modal.style.display='flex';
+
+    modalSubmit.onclick = ()=>{
+      const payload = readForm(section);
+      if(!payload) return; // validation failed handled inside
+      if(section==='patients') upsert(data.patients, id, {...payload});
+      if(section==='appointments') upsert(data.appointments, id, {...payload});
+      if(section==='doctors') upsert(data.doctors, id, {...payload});
+      if(section==='billing') upsert(data.invoices, id, {...payload});
+      if(section==='pharmacy') upsert(data.meds, id, {...payload});
+      persist();
+      closeModal(); toast('Saved'); render();
+    }
+  }
+  function closeModal(){ modal.style.display='none'; }
+  document.getElementById('closeModal').onclick = closeModal;
+  modal.addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+
+  function upsert(arr, id, obj){ if(id){ const i=arr.findIndex(x=>x.id===id); arr[i]={...arr[i], ...obj}; } else { arr.unshift({id:uid(), ...obj}); } }
+
+  function formFor(section, obj={}){
+    if(section==='patients'){
+      return `
+        <div class="row">
+          <input id="f_name" placeholder="Full name" value="${obj.name||''}"/>
+          <input id="f_phone" placeholder="Phone" value="${obj.phone||''}"/>
+        </div>
+        <div class="row">
+          <input id="f_age" type="number" placeholder="Age" value="${obj.age||''}"/>
+          <select id="f_sex"><option ${obj.sex==='M'?'selected':''}>M</option><option ${obj.sex==='F'?'selected':''}>F</option></select>
+        </div>
+        <div class="row">
+          <select id="f_type"><option ${obj.type==='OPD'?'selected':''}>OPD</option><option ${obj.type==='IPD'?'selected':''}>IPD</option><option ${obj.type==='Critical'?'selected':''}>Critical</option></select>
+          <input id="f_condition" placeholder="Condition" value="${obj.condition||''}"/>
+        </div>
+        <div class="row">
+          <input id="f_admit" type="date" value="${obj.admit||''}"/>
+          <span></span>
+        </div>`;
+    }
+    if(section==='appointments'){
+      const docOpts = data.doctors.map(d=>`<option ${d.name===obj.doctor?'selected':''}>${d.name}</option>`).join('');
+      const patOpts = data.patients.map(p=>`<option ${p.name===obj.patient?'selected':''}>${p.name}</option>`).join('');
+      return `
+        <div class="row">
+          <select id="f_patient">${patOpts}</select>
+          <select id="f_doctor">${docOpts}</select>
+        </div>
+        <div class="row">
+          <input id="f_date" type="date" value="${obj.date||today(0)}"/>
+          <input id="f_time" placeholder="Time (e.g., 10:30)" value="${obj.time||''}"/>
+        </div>
+        <div class="row">
+          <select id="f_status"><option ${obj.status==='Scheduled'?'selected':''}>Scheduled</option><option ${obj.status==='Completed'?'selected':''}>Completed</option><option ${obj.status==='Cancelled'?'selected':''}>Cancelled</option></select>
+          <span></span>
+        </div>`;
+    }
+    if(section==='doctors'){
+      return `
+        <div class="row">
+          <input id="f_name" placeholder="Doctor name" value="${obj.name||''}"/>
+          <input id="f_phone" placeholder="Phone" value="${obj.phone||''}"/>
+        </div>
+        <div class="row">
+          <input id="f_dept" placeholder="Department (e.g., Cardiology)" value="${obj.dept||''}"/>
+          <input id="f_slots" placeholder="Slots (comma separated)" value="${(obj.slots||[]).join(', ') }"/>
+        </div>`;
+    }
+    if(section==='billing'){
+      return `
+        <div class="row">
+          <input id="f_patient" placeholder="Patient name" value="${obj.patient||''}"/>
+          <input id="f_amount" type="number" placeholder="Amount" value="${obj.amount||''}"/>
+        </div>
+        <div class="row">
+          <select id="f_status"><option ${obj.status==='Unpaid'?'selected':''}>Unpaid</option><option ${obj.status==='Paid'?'selected':''}>Paid</option></select>
+          <input id="f_date" type="date" value="${obj.date||today(0)}"/>
+        </div>`;
+    }
+    if(section==='pharmacy'){
+      return `
+        <div class="row">
+          <input id="f_name" placeholder="Medicine name" value="${obj.name||''}"/>
+          <input id="f_mrp" type="number" placeholder="MRP" value="${obj.mrp||''}"/>
+        </div>
+        <div class="row">
+          <input id="f_stock" type="number" placeholder="Stock" value="${obj.stock||''}"/>
+          <input id="f_min" type="number" placeholder="Minimum" value="${obj.min||''}"/>
+        </div>`;
+    }
+    return '';
+  }
+
+  function readForm(section){
+    const g = id=> document.getElementById(id)?.value?.trim();
+    function req(v, name){ if(!v){ alert(`${name} is required`); return false; } return true; }
+    if(section==='patients'){
+      const name=g('f_name'), phone=g('f_phone'), age=+g('f_age'), sex=g('f_sex'), type=g('f_type'), condition=g('f_condition'), admit=g('f_admit');
+      if(!req(name,'Name')||!req(phone,'Phone')||!req(age,'Age')) return null;
+      return {name, phone, age, sex, type, condition, admit: admit||null};
+    }
+    if(section==='appointments'){
+      const patient=g('f_patient'), doctor=g('f_doctor'), date=g('f_date'), time=g('f_time'), status=g('f_status');
+      if(!req(patient,'Patient')||!req(doctor,'Doctor')||!req(date,'Date')||!req(time,'Time')) return null;
+      return {patient, doctor, date, time, status};
+    }
+    if(section==='doctors'){
+      const name=g('f_name'), phone=g('f_phone'), dept=g('f_dept'), slots=(g('f_slots')||'').split(',').map(s=>s.trim()).filter(Boolean);
+      if(!req(name,'Name')||!req(dept,'Department')) return null;
+      return {name, phone, dept, slots};
+    }
+    if(section==='billing'){
+      const patient=g('f_patient'), amount=+g('f_amount'), status=g('f_status'), date=g('f_date');
+      if(!req(patient,'Patient')||!req(amount,'Amount')) return null;
+      return {patient, amount, status, date};
+    }
+    if(section==='pharmacy'){
+      const name=g('f_name'), mrp=+g('f_mrp'), stock=+g('f_stock'), min=+g('f_min');
+      if(!req(name,'Medicine')||!req(mrp,'MRP')) return null;
+      return {name, mrp, stock, min};
+    }
+  }
+
+  // ----- Global UI wiring -----
+  els.globalSearch.addEventListener('input', e=>{ state.search=e.target.value; render(); });
+  els.sectionSelect.addEventListener('change', e=>{ state.section=e.target.value; render(); });
+  els.filterSelect.addEventListener('change', e=>{ state.filter=e.target.value; render(); });
+  els.addNew.addEventListener('click', ()=> openModal(state.section==='dashboard' ? 'patients' : state.section));
+  els.resetFilters.addEventListener('click', ()=>{ state.search=''; els.globalSearch.value=''; state.filter=''; setFilterOptions(); render(); });
+
+  // Theme toggle (light/dark)
+  els.toggleTheme.addEventListener('click', ()=>{
+    const light = document.body.dataset.theme==='light';
+    if(light){
+      document.body.dataset.theme='';
+      document.documentElement.style.setProperty('--text','#e8ecf3');
+      document.documentElement.style.setProperty('--muted','#9aa6bf');
+      document.documentElement.style.setProperty('--panel','rgba(255,255,255,.07)');
+      document.body.style.background = 'radial-gradient(1200px 600px at 8% -10%, #1e3a8a 0%, transparent 60%), radial-gradient(900px 500px at 90% 10%, #064e3b 0%, transparent 55%), linear-gradient(180deg, #0b1020, #0b1020 60%)';
+    } else {
+      document.body.dataset.theme='light';
+      document.documentElement.style.setProperty('--text','#0b1020');
+      document.documentElement.style.setProperty('--muted','#475569');
+      document.documentElement.style.setProperty('--panel','rgba(255,255,255,.9)');
+      document.body.style.background = 'linear-gradient(180deg, #eef2ff, #f6f7fb)';
+    }
+  });
+
+  function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=> t.style.display='none', 1200); }
+
+  // Export data
+  els.exportJson.addEventListener('click', (e)=>{
+    e.preventDefault(); const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='carepulse-data.json'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  // Initial render
+  render();
+</script></body>
+</html>
